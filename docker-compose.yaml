@@ -1,0 +1,17 @@
+services:
+  poll:
+    build: ./poll
+    environment:
+      DEBUG: "true"
+    ports:
+      - "80:80"
+    env_file:
+      - poll/.env
+
+  # redis:
+  #   build: .
+  #   environment:
+  #     DEBUG: "true"
+  #   ports:
+  #     - "6379:6379"
+      
