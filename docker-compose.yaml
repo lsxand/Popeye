@@ -4,14 +4,22 @@ services:
     environment:
       DEBUG: "true"
     ports:
-      - "80:80"
-    env_file:
-      - poll/.env
+      - "8080:80"
+    command: sh -c "source .venv/bin/activate && flask run --host=0.0.0.0 --port=80"
 
-  # redis:
-  #   build: .
+  # result:
+  #   build: ./result
   #   environment:
   #     DEBUG: "true"
   #   ports:
-  #     - "6379:6379"
-      
+  #     - "80:7854"
+  #   command: npm run start
+
+  # postgres:
+  #   build: ./result
+  #   ports:
+  #     - "5432:5432"
+  
+  # redis:
+
+  # worker:

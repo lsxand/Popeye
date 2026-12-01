@@ -1,6 +1,6 @@
 FROM python:3.12-alpine
 
-WORKDIR /frontend
+WORKDIR /poll
 
 COPY requirements.txt .
 
@@ -9,10 +9,6 @@ RUN  python3 -m venv .venv \
     && pip install -r requirements.txt
 
 COPY . .
-
-RUN source .venv/bin/activate \
-    # && flask run --host=127.0.0.1 --port=80 
-    && gunicorn --bind 0.0.0.0:80 wsgi:app
 
 EXPOSE 80
 
