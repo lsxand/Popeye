@@ -1,18 +1,14 @@
-FROM maven:3.10-eclipse-temurin-25-alpine
+# WORKER
+### Do multi-satging
+FROM maven:3.10-eclipse-temurin-25-alpine AS worker
 
 WORKDIR /worker
 
 COPY pom.xml .
 
-RUN mvn dependency:resolve
+RUN mvn dependency:resolve \
+    && mvn package
 
 COPY . .
 
-RUN mvn package \
-    && java -jar target/worker-jar-with-dependencies.jar
-
-
-
-
-# FROM postgres
-# WORKDIR /postgres
+RUN java -jar target/worker-jar-with-dependencies.jar

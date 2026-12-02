@@ -1,25 +1,50 @@
 services:
   poll:
     build: ./poll
-    environment:
-      DEBUG: "true"
     ports:
       - "8080:80"
-    command: sh -c "source .venv/bin/activate && flask run --host=0.0.0.0 --port=80"
-
-  # result:
-  #   build: ./result
-  #   environment:
-  #     DEBUG: "true"
-  #   ports:
-  #     - "80:7854"
-  #   command: npm run start
-
-  # postgres:
-  #   build: ./result
-  #   ports:
-  #     - "5432:5432"
+    env_file:
+      - ./poll/.env
+    restart: on-failure
+    depends_on:
+      - redis
   
-  # redis:
+  redis:
+    image: redis:8
+    volumes:
+      - redis_data:/var/lib/redis/data
+    ports:
+      - "6379:6379"
+    restart: on-failure
+
+    
+  result:
+    build: ./result
+    env_file:
+      - ./result/.env
+    ports:
+      - "3000:3000"
+    restart: on-failure
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:18
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-name_db}
+      - POSTGRES_USER=${POSTGRES_USER:-user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+    ports:
+      - "5432:5432"
+    restart: on-failure
+
 
   # worker:
+  #   build: ./worker
+
+volumes:      
+  postgres_data:
+  redis_data:

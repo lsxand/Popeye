@@ -1,10 +1,14 @@
+### APPLICATION
 FROM node:24
 
 WORKDIR /result
 
 COPY package*.json .
 
-RUN npm install 
+RUN apt update && npm ci
 
 COPY . .
 
+CMD ["npm","run","start"]
+
+EXPOSE 3000
