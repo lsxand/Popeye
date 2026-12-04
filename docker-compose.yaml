@@ -10,6 +10,7 @@ services:
       redis:
         condition: service_healthy
     networks:
+      - network_front
       - network_poll
   
   redis:
@@ -41,6 +42,7 @@ services:
       postgres:
         condition: service_healthy
     networks:
+      - network_front
       - network_result
 
   postgres:
@@ -80,6 +82,8 @@ services:
       - network_poll
       - network_result
 
+
+
 volumes:      
   postgres_data:
   redis_data:
@@ -87,5 +91,8 @@ volumes:
 networks:
   network_poll:
     driver: bridge
+    internal: true
   network_result:
-    driver: bridge    
+    driver: bridge
+    internal: true
+  network_front:
