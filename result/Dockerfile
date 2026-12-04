@@ -1,14 +1,14 @@
 ### APPLICATION
-FROM node:24
+FROM node:24-alpine
 
 WORKDIR /result
 
 COPY package*.json .
 
-RUN apt update && npm ci
+RUN npm ci --omit=dev
 
 COPY . .
 
 CMD ["npm","run","start"]
 
-EXPOSE 3000
+EXPOSE 80

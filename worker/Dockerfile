@@ -1,14 +1,20 @@
-# WORKER
-### Do multi-satging
-FROM maven:3.10-eclipse-temurin-25-alpine AS worker
+# BUILD
+FROM maven:3.10-eclipse-temurin-25-alpine AS build
 
 WORKDIR /worker
 
 COPY pom.xml .
 
-RUN mvn dependency:resolve \
-    && mvn package
+RUN mvn dependency:resolve
 
 COPY . .
 
-RUN java -jar target/worker-jar-with-dependencies.jar
+RUN mvn package
+
+
+# RUNTIME
+FROM eclipse-temurin:25-jre
+
+COPY --from=build /worker/target/worker-jar-with-dependencies.jar /worker/worker.jar
+
+CMD ["java", "-jar", "/worker/worker.jar"]
