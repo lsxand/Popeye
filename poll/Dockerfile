@@ -1,5 +1,5 @@
 # POLL
-FROM python:3.12-alpine AS base
+FROM python:3.14-alpine AS base
 
 WORKDIR /poll
 COPY requirements.txt .
@@ -19,4 +19,3 @@ CMD ["flask", "run", "--host=0.0.0.0", "--port=80"]
 
 FROM base as prod
 CMD ["gunicorn", "--bind", "0.0.0.0:80", "wsgi:app"]
-
