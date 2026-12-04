@@ -7,8 +7,12 @@ COPY package*.json .
 
 RUN npm ci --omit=dev
 
+RUN adduser -D -H -u 2000 result
+
+USER result
+
 COPY . .
 
-CMD ["npm","run","start"]
+CMD ["node", "server.js"]
 
 EXPOSE 80

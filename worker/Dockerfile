@@ -12,8 +12,13 @@ COPY . .
 RUN mvn package
 
 
-# RUNTIME
+
+# RUNTIME EXECUTION
 FROM eclipse-temurin:25-jre
+
+RUN useradd -r -u 2000 worker
+
+USER worker
 
 COPY --from=build /worker/target/worker-jar-with-dependencies.jar /worker/worker.jar
 

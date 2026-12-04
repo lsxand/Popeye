@@ -14,11 +14,9 @@ services:
       - network_poll
   
   redis:
-    image: redis:8
+    image: redis:8-alpine
     volumes:
       - redis_data:/var/lib/redis/data
-    ports:
-      - 6379:6379
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
       interval: 1s
@@ -29,6 +27,7 @@ services:
       - ./poll/.env
     networks:
       - network_poll
+      - network_worker
 
     
   result:
@@ -46,7 +45,7 @@ services:
       - network_result
 
   postgres:
-    image: postgres:18
+    image: postgres:18-alpine
     volumes:
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
       - postgres_data:/var/lib/postgresql
@@ -56,22 +55,17 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       retries: 10
-    ports:
-      - 5432:5432
     restart: on-failure
     networks:
       - network_result
+      - network_worker
 
 
   worker:
     build: ./worker
-    volumes:
-      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
     env_file:
       - ./result/.env
       - ./poll/.env
-    ports:
-      - 5000:5000
     restart: on-failure
     depends_on:
       redis:
@@ -79,8 +73,7 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - network_poll
-      - network_result
+      - network_worker
 
 
 
@@ -89,10 +82,15 @@ volumes:
   redis_data:
 
 networks:
+  network_front:
+
   network_poll:
     driver: bridge
     internal: true
+
   network_result:
     driver: bridge
     internal: true
-  network_front:
+    
+  network_worker:
+    internal: true
