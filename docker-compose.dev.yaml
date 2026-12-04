@@ -1,0 +1,98 @@
+services:
+  poll:
+    build: 
+      context: ./poll
+      target: dev
+    ports:
+      - 80:80
+    env_file:
+      - ./poll/.env
+    restart: on-failure
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - network_front
+      - network_poll
+  
+  redis:
+    image: redis:8-alpine
+    volumes:
+      - redis_data:/var/lib/redis/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+    restart: on-failure
+    env_file:
+      - ./poll/.env
+    networks:
+      - network_poll
+      - network_worker
+
+    
+  result:
+    build: ./result
+    env_file:
+      - ./result/.env
+    ports:
+      - 3000:80
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - network_front
+      - network_result
+
+  postgres:
+    image: postgres:18-alpine
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - postgres_data:/var/lib/postgresql
+    env_file:
+      - ./result/.env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: on-failure
+    networks:
+      - network_result
+      - network_worker
+
+
+  worker:
+    build: ./worker
+    env_file:
+      - ./result/.env
+      - ./poll/.env
+    restart: on-failure
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - network_worker
+
+
+
+volumes:      
+  postgres_data:
+  redis_data:
+
+networks:
+  network_front:
+
+  network_poll:
+    driver: bridge
+    internal: true
+
+  network_result:
+    driver: bridge
+    internal: true
+    
+  network_worker:
+    internal: true
